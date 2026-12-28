@@ -1,0 +1,17 @@
+name: Register a plugin
+description: Add a published npm package to the Asterism catalog.
+title: "[Register] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Publish a built plugin with the `asterism-plugin` keyword first.
+        The catalog reads the public npm `latest` release. [Listing requirements](https://github.com/d3ara1n/asterism-marketplace#listing-requirements)
+  - type: input
+    id: package
+    attributes:
+      label: Register npm package
+      description: Enter only the npm name, without a version, tag or URL.
+      placeholder: "@alice/asterism-notes"
+    validations:
+      required: true

@@ -1,0 +1,12 @@
+name: Refresh a listing
+description: Update catalog text or keywords from npm. Routine releases need no request.
+title: "[Refresh] "
+body:
+  - type: input
+    id: package
+    attributes:
+      label: Refresh npm package
+      description: Enter the registered npm name. The latest release must keep the same plugin ID.
+      placeholder: "@alice/asterism-notes"
+    validations:
+      required: true

@@ -1,0 +1,70 @@
+name: Sync plugin requests
+
+on:
+  schedule:
+    - cron: "23 17 * * *" # 01:23 Asia/Shanghai
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: plugin-requests
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      changed: ${{ steps.save.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: node --test
+      - name: Collect open issues in submission order
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&sort=created&direction=asc&per_page=100" > "$RUNNER_TEMP/issues.json"
+      - name: Inspect requested packages
+        run: node scripts/review.mjs < "$RUNNER_TEMP/issues.json" > "$RUNNER_TEMP/results.json"
+      - name: Save the batch before closing issues
+        id: save
+        run: |
+          if ! git diff --quiet -- index.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add index.json
+            git commit -m 'chore: update the plugin catalog'
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Close processed requests and report deferred ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          jq -c '.replies[]' "$RUNNER_TEMP/results.json" | while IFS= read -r reply; do
+            gh issue close "$(jq -r '.number' <<< "$reply")" \
+              --reason "$(jq -r '.reason' <<< "$reply")" \
+              --comment "$(jq -r '.comment' <<< "$reply")"
+          done
+          jq -e '.deferred == 0' "$RUNNER_TEMP/results.json"
+
+  # GITHUB_TOKEN pushes do not start another push workflow.
+  pages:
+    needs: review
+    if: ${{ !cancelled() && needs.review.outputs.changed == 'true' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
