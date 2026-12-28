@@ -11,7 +11,7 @@
         "en": "Apply Codex-format patches to a linked Directory.",
         "zh-Hans": "对已链接的目录应用 Codex 格式的补丁。"
       },
-      "author": "Chien Zhang",
+      "author": "Dearain",
       "keywords": [
         "apply-patch",
         "patch",
