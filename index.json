@@ -1,3 +1,25 @@
 {
-  "plugins": []
+  "plugins": [
+    {
+      "name": "@asterism-plugins/apply-patch",
+      "id": "asterism.apply-patch",
+      "title": {
+        "en": "Apply Patch",
+        "zh-Hans": "应用补丁"
+      },
+      "description": {
+        "en": "Apply Codex-format patches to a linked Directory.",
+        "zh-Hans": "对已链接的目录应用 Codex 格式的补丁。"
+      },
+      "author": "Chien Zhang",
+      "keywords": [
+        "apply-patch",
+        "patch",
+        "diff",
+        "coding",
+        "directory"
+      ],
+      "registeredAt": "2026-12-28T15:31:49.746Z"
+    }
+  ]
 }
